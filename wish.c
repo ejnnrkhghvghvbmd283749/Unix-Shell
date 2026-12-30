@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
 
 int main(int argc, char *argv[]){
 
@@ -31,6 +33,22 @@ int main(int argc, char *argv[]){
 
             index++;
             count++;
+        }
+
+        int p = fork();
+
+        if(p < 0){
+
+            perror("Fork failed\n");
+
+        }else if(p == 0){
+
+            if(execv("/bin/ls", args) == -1){
+                perror("Execv failed");
+            }
+
+        }else{
+
         }
 
         printf("User entered: %s\n", args[0]);
