@@ -101,6 +101,28 @@ int main(int argc, char *argv[]){
 
         }else if(p == 0){
 
+            int value;
+            if(redirection != -1){
+                value = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                if(value == -1){
+
+                    fprintf(stderr, "An error has occurred\n");
+                    exit(1);
+                }
+
+                if(dup2(value, STDOUT_FILENO) == -1){
+                    fprintf(stderr, "An error has occurred\n");
+                    exit(1);
+                }
+
+                if(dup2(value, STDERR_FILENO) == -1){
+                    fprintf(stderr, "An error has occurred\n");
+                    exit(1);
+                }
+
+                close(value);
+            }
+
             int i = 0;
             while(pp[i] != NULL){
 
