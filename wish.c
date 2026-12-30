@@ -16,12 +16,27 @@ int main(int argc, char *argv[]){
     char* pp[100] = {"/bin"};
 
     char* file;
+    FILE* read = stdin;
+
+    if(argc == 2){
+        if((read = fopen(argv[1], "r") ) == NULL){
+            printf(stderr, "An error has occurred\n");
+            exit(1);
+        }
+
+    }
+    if(argc > 2){
+        printf(stderr, "An error has occurred\n");
+        exit(1);
+    }
 
     while(1){
 
-        printf("wish> ");
+        if(input == stdin){
+            printf("wish> ");
+        }
 
-        if(getline(&line, &size, stdin) == -1){
+        if(getline(&line, &size, input) == -1){
 
             break;
         }
@@ -208,6 +223,10 @@ int main(int argc, char *argv[]){
             }
         }
     }
+    if(input != stdin){
+        fclose(input);
+    }
+
     free(line);
     return 0;
 }
