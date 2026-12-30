@@ -173,7 +173,39 @@ int main(int argc, char *argv[]){
 
         }else{
 
-            wait(NULL);
+            if(parallell != -1){
+
+                int p2 = fork();
+
+                if(p2 < 0){
+
+                    fprintf(stderr, "An error has occurred\n");
+
+                }else if(p2 == 0){
+
+                    int i = 0;
+                    while(pp[i] != NULL){
+
+                        snprintf(paths, 200, "%s/%s",pp[i], args2[0]);
+
+                        if (access(paths, X_OK) == 0){
+                            execv(paths, args2);
+                        }
+
+                        i++;
+                    }
+
+                    fprintf(stderr, "An error has occurred\n");
+                    exit(1);
+
+                }else{
+                    wait(NULL);
+                    wait(NULL);
+                }
+            }else{
+
+                wait(NULL);
+            }
         }
     }
     free(line);
