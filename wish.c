@@ -10,6 +10,7 @@ int main(int argc, char *argv[]){
     char* line = NULL;
     size_t size = 0;
     char* args[100];
+    char* args2[100];
     char paths[200];
 
     char* pp[100] = {"/bin"};
@@ -92,6 +93,37 @@ int main(int argc, char *argv[]){
                 fprintf(stderr, "An error has occurred\n");
             }
         }
+
+        int parallell = -1;
+        int s;
+
+        while(args[s] != NULL){
+
+            if(strcmp(args[s], "&") == 0){
+
+                parallell = s;
+                break;
+            }
+            s++;
+        }
+
+        if(parallell != -1){
+            if(parallell == 0 || args[parallell + 1] == NULL){
+                fprintf(stderr, "An error has occurred\n");
+            }
+            args[parallell] = NULL;
+        }
+
+        int h = 0;
+        int p = parallell + 1;
+        while(args[p] != NULL){
+
+            args[h] = args[p]
+            h++;
+            p++;
+        }
+
+        args2[h] = NULL;
 
         int p = fork();
 
