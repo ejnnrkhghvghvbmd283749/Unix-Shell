@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <fcntl.h>
 
 int main(int argc, char *argv[]){
 
@@ -11,7 +12,9 @@ int main(int argc, char *argv[]){
     char* args[100];
     char paths[200];
 
-    char* pp[] = {"/bin"};
+    char* pp[100] = {"/bin"};
+
+    char* file;
 
     while(1){
 
@@ -67,6 +70,27 @@ int main(int argc, char *argv[]){
                 }
             }
             pp[j] = NULL;
+        }
+
+        int j = 0;
+        int redirection = -1;
+        while(args[j] != NULL){
+
+            if(strcmp(args[j], ">") == 0){
+
+                redirection = j;
+                break;
+            }
+            j++;
+        }
+
+        if(redirection != -1){
+            if(args[redirection + 1] != NULL && args[redirection + 2] == NULL){
+                file = args[redirection + 1];
+                args[redirection] = NULL;
+            }else{
+                fprintf(stderr, "An error has occurred\n");
+            }
         }
 
         int p = fork();
