@@ -9,6 +9,7 @@ int main(int argc, char *argv[]){
     char* line = NULL;
     size_t size = 0;
     char* args[100];
+    char paths[200];
 
     while(1){
 
@@ -43,15 +44,19 @@ int main(int argc, char *argv[]){
 
         }else if(p == 0){
 
-            if(execv("/bin/ls", args) == -1){
-                perror("Execv failed");
+            snprintf(paths, 200, "/bin/%s", args[0]);
+
+            if (access(paths, X_OK) == 0){
+                execv(paths, args);
+
             }
+            printf(stderr, "An error has occurred\n");
+            exit(1);
 
         }else{
 
+            wait(NULL);
         }
-
-        printf("User entered: %s\n", args[0]);
     }
     free(line);
     return 0;
