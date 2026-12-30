@@ -77,12 +77,19 @@ int main(int argc, char *argv[]){
 
         }else if(p == 0){
 
-            snprintf(paths, 200, "/bin/%s", args[0]);
+            int i = 0;
+            while(pp[i] != NULL){
 
-            if (access(paths, X_OK) == 0){
-                execv(paths, args);
+                snprintf(paths, 200, "%s/%s",pp[i], args[0]);
 
+                if (access(paths, X_OK) == 0){
+
+                    execv(paths, args);
+                }
+
+                i++;
             }
+
             fprintf(stderr, "An error has occurred\n");
             exit(1);
 
