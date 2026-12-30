@@ -11,6 +11,8 @@ int main(int argc, char *argv[]){
     char* args[100];
     char paths[200];
 
+    char* pp[] = {"/bin"};
+
     while(1){
 
         printf("wish> ");
@@ -50,6 +52,21 @@ int main(int argc, char *argv[]){
                     fprintf(stderr, "An error has occurred\n");
                 }
             }
+        }
+
+        if(strcmp(args[0], "path") == 0){
+            int j = 0;
+            for(int i = 0; i < 100; i++){
+                if(args[i + 1] != NULL){
+
+                    pp[i] = args[i + 1];
+
+                }else{
+                    j = i;
+                    break;
+                }
+            }
+            pp[j] = NULL;
         }
 
         int p = fork();
