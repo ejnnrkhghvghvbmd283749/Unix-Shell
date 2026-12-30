@@ -21,7 +21,11 @@ int main(int argc, char *argv[]){
         }
 
         if(strcmp(line, "exit\n") == 0){
-            break;
+            if(args[1] == NULL){
+                break;
+            }else{
+                fprintf(stderr, "An error has occurred\n");
+            }
         }
 
         int count = 0;
@@ -34,6 +38,18 @@ int main(int argc, char *argv[]){
 
             index++;
             count++;
+        }
+
+        if(strcmp(args[0], "cd") == 0){
+            if(args[1] == NULL){
+                fprintf(stderr, "An error has occurred\n");
+            }else if(args[2] != NULL){
+                fprintf(stderr, "An error has occurred\n");
+            }else{
+                if(chdir(args[1]) == -1){
+                    fprintf(stderr, "An error has occurred\n");
+                }
+            }
         }
 
         int p = fork();
@@ -50,7 +66,7 @@ int main(int argc, char *argv[]){
                 execv(paths, args);
 
             }
-            printf(stderr, "An error has occurred\n");
+            fprintf(stderr, "An error has occurred\n");
             exit(1);
 
         }else{
