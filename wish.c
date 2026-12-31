@@ -40,7 +40,7 @@ int main(int argc, char *argv[]){
         //Reads the command from the input
         if(getline(&line, &size, read) == -1){
             if(feof(read)){
-                breakM
+                break;
             }else{
                 fprintf(stderr, "An error has occurred\n");
                 break;
