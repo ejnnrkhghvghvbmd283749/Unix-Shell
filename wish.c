@@ -5,6 +5,10 @@
 #include <sys/wait.h>
 #include <fcntl.h>
 
+//Reference: https://brennan.io/2015/01/16/write-a-shell-in-c/
+//Reference: https://amolsingh.in/articles/building-a-tiny-unix-like-shell-in-c
+//Reference: https://web.stanford.edu/~ouster/cs111-spring21/proj_shell/
+
 int main(int argc, char *argv[]){
 
     char* line = NULL;
