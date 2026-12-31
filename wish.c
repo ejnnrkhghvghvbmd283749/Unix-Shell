@@ -18,64 +18,76 @@ int main(int argc, char *argv[]){
     char* file;
     FILE* read = stdin;
 
+    //Checks number of given arguments including a file
     if(argc == 2){
         if((read = fopen(argv[1], "r") ) == NULL){
-            printf(stderr, "An error has occurred\n");
+            fprintf(stderr, "An error has occurred\n");
             exit(1);
         }
 
-    }
-    if(argc > 2){
-        printf(stderr, "An error has occurred\n");
+    }else if(argc > 2){
+        fprintf(stderr, "An error has occurred\n");
         exit(1);
     }
 
     while(1){
 
-        if(input == stdin){
+        //Shows prompt when it is in interactive mode
+        if(read == stdin){
             printf("wish> ");
         }
 
-        if(getline(&line, &size, input) == -1){
-
-            break;
+        //Reads the command from the input
+        if(getline(&line, &size, read) == -1){
+            if(feof(read)){
+                breakM
+            }else{
+                fprintf(stderr, "An error has occurred\n");
+                break;
+            }
         }
 
-        if(strcmp(line, "exit\n") == 0){
+        //Splits command into individual parts
+        int i = 0;
+        char *token = strtok(line, " \t\n");
+
+        while(token != NULL){
+            args[i++] = token;
+            token = strtok(NULL, " \t\n");
+        }
+
+        args[i] = NULL;
+
+       //Empty inouts are skipped
+        if(args[0] == NULL){
+            continue;
+        }
+
+        //Handles built-in exit command
+        if(strcmp(args[0], "exit") == 0){
             if(args[1] == NULL){
                 break;
             }else{
                 fprintf(stderr, "An error has occurred\n");
+                continue;
             }
         }
 
-        int count = 0;
-        int index = 1;
-        args[0] = strtok(line, " \t\n");
-
-        while(args[count] != NULL){
-
-            args[index] = strtok(NULL, " \t\n");
-
-            index++;
-            count++;
-        }
-
+        //Handles built-in cd command
         if(strcmp(args[0], "cd") == 0){
-            if(args[1] == NULL){
+            if(args[1] == NULL || args[2] != NULL){
                 fprintf(stderr, "An error has occurred\n");
-            }else if(args[2] != NULL){
+            }else if (chdir(args[1]) == -1){
                 fprintf(stderr, "An error has occurred\n");
-            }else{
-                if(chdir(args[1]) == -1){
-                    fprintf(stderr, "An error has occurred\n");
-                }
+
             }
+            continue;
         }
 
+        //Handles built-in path command
         if(strcmp(args[0], "path") == 0){
             int j = 0;
-            for(int i = 0; i < 100; i++){
+            for(int i = 0; i < 99; i++){
                 if(args[i + 1] != NULL){
 
                     pp[i] = args[i + 1];
@@ -86,8 +98,10 @@ int main(int argc, char *argv[]){
                 }
             }
             pp[j] = NULL;
+            continue;
         }
 
+        //Searches for redirection operator in the command
         int j = 0;
         int redirection = -1;
         while(args[j] != NULL){
@@ -100,17 +114,19 @@ int main(int argc, char *argv[]){
             j++;
         }
 
+        //Get the file name using redirection index
         if(redirection != -1){
-            if(args[redirection + 1] != NULL && args[redirection + 2] == NULL){
+            if(args[redirection + 1] != NULL && args[redirection + 2] == NULL && redirection != 0){
                 file = args[redirection + 1];
                 args[redirection] = NULL;
             }else{
                 fprintf(stderr, "An error has occurred\n");
+                continue;
             }
         }
-
+        //Find the index of the parallell execution operator
         int parallell = -1;
-        int s;
+        int s = 0;
 
         while(args[s] != NULL){
 
@@ -122,29 +138,30 @@ int main(int argc, char *argv[]){
             s++;
         }
 
+        //Split the received input into two separate commands
         if(parallell != -1){
             if(parallell == 0 || args[parallell + 1] == NULL){
                 fprintf(stderr, "An error has occurred\n");
+                continue;
             }
             args[parallell] = NULL;
+            int h = 0;
+            int po = parallell + 1;
+            while(args[po] != NULL){
+
+                args2[h] = args[po];
+                h++;
+                po++;
+            }
+            args2[h] = NULL;
         }
 
-        int h = 0;
-        int p = parallell + 1;
-        while(args[p] != NULL){
-
-            args[h] = args[p]
-            h++;
-            p++;
-        }
-
-        args2[h] = NULL;
-
+        //Create a child process to in order to execute the first command
         int p = fork();
 
         if(p < 0){
 
-            perror("Fork failed\n");
+            fprintf(stderr, "An error has occurred\n");
 
         }else if(p == 0){
 
@@ -169,7 +186,7 @@ int main(int argc, char *argv[]){
 
                 close(value);
             }
-
+            //Search the paths for the command
             int i = 0;
             while(pp[i] != NULL){
 
@@ -187,7 +204,7 @@ int main(int argc, char *argv[]){
             exit(1);
 
         }else{
-
+            //Create the seccod child process to execute the seccond command
             if(parallell != -1){
 
                 int p2 = fork();
@@ -195,9 +212,11 @@ int main(int argc, char *argv[]){
                 if(p2 < 0){
 
                     fprintf(stderr, "An error has occurred\n");
+                    wait(NULL);
 
                 }else if(p2 == 0){
-
+                    
+                    ////Search the paths for the seccond command
                     int i = 0;
                     while(pp[i] != NULL){
 
@@ -214,6 +233,7 @@ int main(int argc, char *argv[]){
                     exit(1);
 
                 }else{
+                    //Wait for the process to finnish
                     wait(NULL);
                     wait(NULL);
                 }
@@ -223,8 +243,12 @@ int main(int argc, char *argv[]){
             }
         }
     }
-    if(input != stdin){
-        fclose(input);
+    //Close the input file after reading commands
+    if(read != stdin){
+        if(fclose(read) == EOF){
+            fprintf(stderr, "An error has occurred\n");
+            exit(1);
+        }
     }
 
     free(line);
